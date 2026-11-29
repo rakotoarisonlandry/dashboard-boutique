@@ -8,7 +8,8 @@ import { QrScanner } from './qr-scanner';
 import './style.css';
 
 const STATUS = { pending: 'En attente', confirmed: 'Confirmé', rejected: 'Refusé', cancelled: 'Annulé' };
-const SERVICES = { 'orange-money': 'Orange Money', 'orange-number': 'Numéro Orange', subscription: 'Abonnements', purchase: 'Achats' };
+// ponytail: same names as the backend catalog (src/appointments/appointment-services.ts); add a new id here too.
+const SERVICES = { 'orange-money': 'Orange Money', 'orange-number': 'Récupération numéro / puce', 'sim-new': 'Nouvelle puce', esim: 'eSIM', subscription: 'Abonnements', 'home-internet': 'Internet à domicile', purchase: 'Achats', 'bill-payment': 'Paiement de facture', assistance: 'Assistance' };
 const LATE_AFTER = 15 * 60_000;
 const FILTERS = [['all', 'Tous'], ['pending', 'En attente'], ['confirmed', 'À accueillir'], ['late', 'En retard'], ['arrived', 'Arrivés'], ['closed', 'Annulés / refusés']];
 
