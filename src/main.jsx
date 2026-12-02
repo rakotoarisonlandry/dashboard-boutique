@@ -2,13 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   AlertsControl, Empty, Icon, LiveBadge, Login, Metric, Modal, Shell, ToastProvider, addDays, dayKey, downloadCsv, e, formatDate, formatDay, formatTime,
-  initials, post, request, timeAgo, useAlerts, useClockRefresh, useConfirm, useDocumentTitle, useLiveStream, useNow, useSession, useToast,
+  initials, post, request, scheduleText, useSchedule, timeAgo, useAlerts, useClockRefresh, useConfirm, useDocumentTitle, useLiveStream, useNow, useSession, useToast,
 } from './common';
 import { QrScanner } from './qr-scanner';
 import './style.css';
 
 const STATUS = { pending: 'En attente', confirmed: 'Confirmé', rejected: 'Refusé', cancelled: 'Annulé' };
-// same names as the backend catalog (src/appointments/appointment-services.ts); add a new id here too.
+// Names shown until the catalog loads; then filled from GET /appointments/services.
 const SERVICES = { 'orange-money': 'Orange Money', 'orange-number': 'Récupération numéro / puce', 'sim-new': 'Nouvelle puce', esim: 'eSIM', subscription: 'Abonnements', 'home-internet': 'Internet à domicile', purchase: 'Achats', 'bill-payment': 'Paiement de facture', assistance: 'Assistance' };
 const LATE_AFTER = 15 * 60_000;
 const FILTERS = [['all', 'Tous'], ['pending', 'En attente'], ['confirmed', 'À accueillir'], ['late', 'En retard'], ['arrived', 'Arrivés'], ['closed', 'Annulés / refusés']];
@@ -27,6 +27,14 @@ const searchable = item => normalize([item.customerName, item.phone, item.id, ..
 
 function AgentDashboard({ user, logout }) {
   const toast = useToast();
+  const schedule = useSchedule();
+  const [, setCatalogLoaded] = useState(false);
+  useEffect(() => {
+    request('/appointments/services').then(items => {
+      for (const item of items) SERVICES[item.id] = item.name;
+      setCatalogLoaded(true);
+    }).catch(() => {});
+  }, []);
   const [confirm, confirmDialog] = useConfirm();
   const now = useNow(20_000);
   const today = dayKey(now);
@@ -280,7 +288,7 @@ function AgentDashboard({ user, logout }) {
                 <TicketCheck base={base} busy={busy} run={run} inputRef={ticketInput} scanRequest={scanRequest}/>
                 <Recovery base={base} confirm={confirm} run={run}/>
                 <div className="panel">
-                  <h3>Lundi au samedi, de 08:00 à 16:00</h3>
+                  <h3>{scheduleText(schedule)}</h3>
                   <p className="hint">Un client confirmé est signalé « En retard » 15 minutes après l’heure de son rendez-vous.</p>
                 </div>
               </div>
