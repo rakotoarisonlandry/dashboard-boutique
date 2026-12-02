@@ -172,8 +172,8 @@ function AgentDashboard({ user, logout }) {
 
   const nav = <>
     <div className="side-label">Vos boutiques</div>
-    <nav className="nav">{shops.map(item => <button key={item.id} className={`nav-item ${item.id === shop ? 'active' : ''}`} onClick={() => setShop(item.id)}>
-      <Icon name="shop" size={19}/><span className="nav-copy"><span>{item.name}</span><small>{item.city || item.address || 'Boutique'}</small></span>
+    <nav className="nav">{shops.map(item => <button key={item.id} className={`nav-item ${item.id === shop ? 'active' : ''}`} title={item.name} onClick={() => setShop(item.id)}>
+      <span className="nav-mark" aria-hidden="true">{initials(item.name)}</span><span className="nav-copy"><span>{item.name}</span><small>{item.city || item.address || 'Boutique'}</small></span>
       {item.id === shop && counts.queue > 0 && <span className="dot">{counts.queue}</span>}
     </button>)}</nav>
     <div className="side-label">Raccourci</div>
